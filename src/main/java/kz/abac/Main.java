@@ -12,11 +12,21 @@ import kz.abac.loader.PolicyLoader;
 import kz.abac.model.AccessRequest;
 import kz.abac.model.Decision;
 import kz.abac.model.Rule;
+import kz.abac.ui.CertificateWindow;
 
 public final class Main {
     private static final String[] DEMO = {"employee", "corporate", "office", "10:00", "report", "read"};
 
     public static void main(String[] args) {
+        if (args.length >= 1 && "--web".equals(args[0])) {
+            int port = args.length >= 2 ? Integer.parseInt(args[1]) : 8080;
+            try { WebServer.start(port); } catch (IOException e) { System.err.println("Could not start website: " + e.getMessage()); System.exit(1); }
+            return;
+        }
+        if (args.length == 1 && "--gui".equals(args[0])) {
+            CertificateWindow.launch();
+            return;
+        }
         System.exit(run(args, System.out, System.err));
     }
 
@@ -35,7 +45,7 @@ public final class Main {
             }
             if (args.length == 0) args = DEMO;
             if (args.length != 6) {
-                err.println("Usage: [--policy FILE] ROLE DEVICE LOCATION HH:mm RESOURCE ACTION");
+                err.println("Usage: [--web [PORT]] or [--gui] or [--policy FILE] ROLE DEVICE LOCATION HH:mm RESOURCE ACTION");
                 return 2;
             }
 

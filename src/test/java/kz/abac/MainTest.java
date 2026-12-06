@@ -19,6 +19,13 @@ class MainTest {
         assertTrue(buffer.toString().contains("allow-staff-report"));
     }
 
+    @Test void externalEmptyPolicyOverridesBundledPolicy() throws Exception {
+        Path file = directory.resolve("policy.json");
+        Files.writeString(file, "{\"algorithm\":\"deny-overrides\",\"rules\":[]}");
+        assertEquals(0, Main.run(new String[]{"--policy", file.toString()}, output, output));
+        assertTrue(buffer.toString().contains("DEFAULT_DENY"));
+    }
+
     @Test void badPolicyStopsEvaluation() throws Exception {
         Path file = directory.resolve("broken.json");
         Files.writeString(file, "{");
@@ -27,4 +34,8 @@ class MainTest {
         assertTrue(buffer.toString().contains("POLICY_ERROR"));
     }
 
+    @Test void wrongNumberOfArgumentsPrintsUsage() {
+        assertEquals(2, Main.run(new String[]{"employee"}, output, output));
+        assertTrue(buffer.toString().contains("Usage:"));
+    }
 }

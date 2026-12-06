@@ -47,5 +47,22 @@ class PolicyLoaderTest {
         assertThrows(IllegalArgumentException.class, () -> loader.parse(policy(rule(EQ) + "," + rule(EQ))));
     }
 
+    @Test void rejectsDuplicateJsonKeys() {
+        assertThrows(IOException.class, () -> loader.parse(policy(rule(EQ.replace("\"op\":", "\"op\":\"any\",\"op\":")))));
+    }
 
+    @Test void rejectsExtraDocuments() {
+        assertThrows(IOException.class, () -> loader.parse(policy("") + "{}"));
+    }
+
+    @Test void rejectsUnknownEffect() {
+        assertThrows(IllegalArgumentException.class, () -> loader.parse(policy(rule(EQ)).replace("PERMIT", "MAYBE")));
+    }
+
+    @Test void rejectsAmbiguousInterval() {
+        String condition = """
+                {"op":"timeBetween","from":"09:00","to":"09:00"}
+                """;
+        assertThrows(IllegalArgumentException.class, () -> loader.parse(policy(rule(condition))));
+    }
 }
